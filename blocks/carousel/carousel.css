@@ -1,0 +1,116 @@
+.carousel {
+  position: relative;
+}
+
+.carousel .carousel-viewport {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.carousel .carousel-track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: transform 0.4s ease;
+  touch-action: pan-y;
+}
+
+.carousel .carousel-slide {
+  position: relative;
+  display: grid;
+  flex: 0 0 100%;
+  min-height: 320px;
+}
+
+.carousel .carousel-slide-media,
+.carousel .carousel-slide-content {
+  grid-area: 1 / 1;
+}
+
+.carousel .carousel-slide-media picture,
+.carousel .carousel-slide-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel .carousel-slide-content {
+  align-self: end;
+  margin: 16px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  background-color: rgb(0 0 0 / 60%);
+  color: #fff;
+}
+
+.carousel .carousel-slide-content a:any-link {
+  color: #fff;
+}
+
+.carousel .carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.carousel .carousel-prev,
+.carousel .carousel-next {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--dark-color, #505050);
+  border-radius: 50%;
+  background: var(--background-color, #fff);
+  color: var(--text-color, #131313);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.carousel .carousel-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.carousel .carousel-dot {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--dark-color, #505050);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.carousel .carousel-dot[aria-current='true'] {
+  background: var(--link-color, #3b63fb);
+  border-color: var(--link-color, #3b63fb);
+}
+
+.carousel button:focus-visible {
+  outline: 2px solid var(--link-color, #3b63fb);
+  outline-offset: 2px;
+}
+
+@media (width >= 900px) {
+  .carousel .carousel-slide {
+    min-height: 480px;
+  }
+
+  .carousel .carousel-slide-content {
+    max-width: 50%;
+    margin: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel .carousel-track {
+    transition: none;
+  }
+}

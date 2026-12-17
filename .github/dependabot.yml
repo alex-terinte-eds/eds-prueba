@@ -1,0 +1,21 @@
+# Actualizaciones agrupadas una vez al mes: herramientas de lint (npm) y acciones de GitHub.
+# Sin saltos de versión mayor en npm: la configuración de lint de Adobe fija ESLint 8 (airbnb-base).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dev-dependencies:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
