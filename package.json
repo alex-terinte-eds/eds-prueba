@@ -1,8 +1,8 @@
 {
-  "name": "eds-project",
+  "name": "eds-prueba",
   "private": true,
   "version": "1.0.0",
-  "description": "Web de AEM Edge Delivery Services",
+  "description": "Web eds-prueba (AEM Edge Delivery Services)",
   "scripts": {
     "start": "npx -y @adobe/aem-cli up",
     "start:drafts": "npx -y @adobe/aem-cli up --html-folder drafts",

@@ -1,15 +1,15 @@
-# {repo}
+# eds-prueba
 
-Web de AEM Edge Delivery Services. El contenido se edita en [da.live](https://da.live/#/{owner}/{repo}); el código vive en este repositorio y se publica solo al hacer merge en `main`.
+Web de AEM Edge Delivery Services. El contenido se edita en [da.live](https://da.live/#/alex-terinte-eds/eds-prueba); el código vive en este repositorio y se publica solo al hacer merge en `main`.
 
 ## Entornos
 
 | | URL |
 |---|---|
-| Vista previa | https://main--{repo}--{owner}.aem.page/ |
-| Publicada | https://main--{repo}--{owner}.aem.live/ |
-| Editor de contenido | https://da.live/#/{owner}/{repo} |
-| Una rama | `https://<rama>--{repo}--{owner}.aem.page/` |
+| Vista previa | https://main--eds-prueba--alex-terinte-eds.aem.page/ |
+| Publicada | https://main--eds-prueba--alex-terinte-eds.aem.live/ |
+| Editor de contenido | https://da.live/#/alex-terinte-eds/eds-prueba |
+| Una rama | `https://<rama>--eds-prueba--alex-terinte-eds.aem.page/` |
 
 ## Empezar
 

@@ -4,8 +4,8 @@
 
 ## URLs de prueba
 
-- Antes: https://main--{repo}--{owner}.aem.page/
-- Después: https://<rama>--{repo}--{owner}.aem.page/
+- Antes: https://main--eds-prueba--alex-terinte-eds.aem.page/
+- Después: https://<rama>--eds-prueba--alex-terinte-eds.aem.page/
 - PageSpeed Insights (móvil) de la URL "Después": <!-- pega el enlace -->
 
 ## Checklist
