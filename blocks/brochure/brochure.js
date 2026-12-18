@@ -422,7 +422,9 @@ async function loadParts(main) {
         const block = sec.querySelector(':scope > .brochure');
         if (!block) return;
         const section = document.createElement('div');
-        section.className = 'section brochure-container';
+        // .plain.html already turns Section Metadata into data-* attributes and classes
+        section.className = ['section', 'brochure-container', ...sec.classList].join(' ');
+        Object.assign(section.dataset, sec.dataset);
         sec.querySelectorAll(':scope > .section-metadata > div').forEach((row) => {
           const key = row.children[0]?.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
           if (key) section.dataset[key.replace(/-([a-z])/g, (m, c) => c.toUpperCase())] = row.children[1]?.textContent.trim() || '';
