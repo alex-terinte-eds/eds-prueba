@@ -1,0 +1,274 @@
+/* Brochure – fixed-layout pages shown one at a time, scaled to fit the screen like the original viewer. */
+main.brochure-viewer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-bottom: 64px; /* room for the bottom bar */
+  background: var(--brochure-stage, transparent);
+}
+
+main.brochure-viewer > .section:not(.brochure-container) {
+  flex: 0 0 100%;
+}
+
+main.brochure-viewer > .section.brochure-container {
+  margin: 0;
+  padding: 0;
+  height: var(--brochure-view-h, 100dvh);
+  background: var(--brochure-bg, #fff);
+  overflow: hidden;
+}
+
+main.brochure-viewer > .section.brochure-container.brochure-current {
+  display: grid;
+  flex: 0 0 100%;
+  place-items: center;
+}
+
+/* two pages side by side: each section is exactly one page wide, so they meet at the gutter */
+main.brochure-viewer.brochure-spread > .section.brochure-container.brochure-current {
+  flex: 0 0 auto;
+  width: calc(var(--brochure-w, 1024) * var(--brochure-scale, 1) * 1px);
+}
+
+main.brochure-viewer > .section.brochure-container[hidden] {
+  display: none;
+}
+
+main.brochure-viewer > .section.brochure-container:focus-visible {
+  outline: 3px solid var(--link-color, #3b63fb);
+  outline-offset: -3px;
+}
+
+main.brochure-viewer .brochure-wrapper {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.brochure {
+  position: relative;
+  width: calc(var(--brochure-w, 1024) * var(--brochure-scale, 1) * 1px);
+  height: calc(var(--brochure-h, 1440) * var(--brochure-scale, 1) * 1px);
+  overflow: hidden;
+}
+
+.brochure-canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--brochure-w, 1024) * 1px);
+  height: calc(var(--brochure-h, 1440) * 1px);
+  transform: scale(var(--brochure-scale, 1));
+  transform-origin: 0 0;
+  overflow: hidden;
+}
+
+.brochure-layer {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  color: inherit;
+  text-decoration: none;
+  transform: rotate(var(--brochure-rotate, 0deg));
+  transform-origin: 50% 50%;
+}
+
+.brochure-layer[hidden] {
+  display: none;
+}
+
+.brochure-text :is(p, h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+}
+
+.brochure-text :is(p, h1, h2, h3) + :is(p, h1, h2, h3) {
+  margin-top: 0;
+}
+
+.brochure-text a {
+  color: inherit;
+}
+
+.brochure-text u {
+  color: var(--brochure-accent, inherit);
+  text-decoration: none;
+}
+
+.brochure-text strong {
+  font-family: var(--brochure-strong-font, inherit);
+}
+
+.brochure-image,
+.brochure-window {
+  overflow: hidden;
+}
+
+.brochure-inner {
+  position: absolute;
+}
+
+.brochure-scroll {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.brochure-image img,
+.brochure-image picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.brochure-image picture.brochure-crop {
+  position: absolute;
+}
+
+.brochure-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+a.brochure-layer:focus-visible {
+  outline: 4px solid var(--link-color, #3b63fb);
+  outline-offset: 2px;
+}
+
+/* controls */
+.brochure-controls :is(.brochure-prev, .brochure-next) {
+  position: fixed;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 56px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 90%);
+  color: #1d1d1f;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  transform: translateY(-50%);
+}
+
+.brochure-controls .brochure-prev {
+  left: 12px;
+}
+
+.brochure-controls .brochure-next {
+  right: 12px;
+}
+
+.brochure-controls :is(.brochure-prev, .brochure-next):disabled {
+  visibility: hidden;
+}
+
+.brochure-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #1d1d1f;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  transform: translateX(-50%);
+}
+
+.brochure-bar .brochure-all {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #1d1d1f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.brochure-pages {
+  width: min(1100px, 94vw);
+  max-height: 88vh;
+  border: 0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.brochure-pages::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.brochure-pages ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brochure-pages li button {
+  position: relative;
+  display: block;
+  width: 140px;
+  height: calc(140px * var(--brochure-h, 1440) / var(--brochure-w, 1024));
+  padding: 0;
+  border: 1px solid #ccc;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+}
+
+.brochure-pages .brochure-canvas {
+  transform: scale(calc(140 / var(--brochure-w, 1024)));
+  pointer-events: none;
+}
+
+.brochure-pages li button span {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #1d1d1f;
+  color: #fff;
+  font-size: 12px;
+}
+
+.brochure-pages .brochure-close {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  background: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brochure-layer {
+    animation: none;
+  }
+}
+
+.brochure-controls button:focus-visible,
+.brochure-pages button:focus-visible {
+  outline: 3px solid var(--link-color, #3b63fb);
+  outline-offset: 2px;
+}
