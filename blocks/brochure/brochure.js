@@ -294,8 +294,10 @@ function setupViewer(main, size) {
       section.querySelectorAll('video[data-autoplay]').forEach((v) => { v.play().catch(() => {}); });
       playAnimations(section);
     }
-    controls.querySelector('.brochure-count').textContent = a === b
+    const count = controls.querySelector('.brochure-count');
+    count.textContent = a === b
       ? `Página ${a + 1} de ${viewer.total}` : `Páginas ${a + 1}-${b + 1} de ${viewer.total}`;
+    count.dataset.short = a === b ? `${a + 1}/${viewer.total}` : `${a + 1}-${b + 1}/${viewer.total}`;
     controls.querySelector('.brochure-prev').disabled = a === 0;
     controls.querySelector('.brochure-next').disabled = b === viewer.total - 1;
     if (!fromHash) window.history.replaceState(null, '', `#page=${n + 1}`);
@@ -306,13 +308,30 @@ function setupViewer(main, size) {
   const fit = () => {
     const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 0;
     const availW = main.clientWidth || window.innerWidth;
-    // the page sits above the bottom bar, never under it
-    const bar = controls.querySelector('.brochure-bar').offsetHeight + 24;
-    const availH = Math.max(200, window.innerHeight - nav - bar);
-    const single = Math.min(availW / size.w, availH / size.h);
-    const double = Math.min(availW / (2 * size.w), availH / size.h);
-    const spread = viewer.pairing !== 'none' && viewer.total > 1 && double >= single * 0.9;
-    main.style.setProperty('--brochure-scale', spread ? double : single);
+    const barEl = controls.querySelector('.brochure-bar');
+    const layout = (availH) => {
+      const single = Math.min(availW / size.w, availH / size.h);
+      const double = Math.min(availW / (2 * size.w), availH / size.h);
+      const two = viewer.pairing !== 'none' && viewer.total > 1 && double >= single * 0.9;
+      const scale = two ? double : single;
+      return {
+        availH, spread: two, scale, side: (availW - (two ? 2 : 1) * size.w * scale) / 2,
+      };
+    };
+    // full height, like the original viewer: the bar goes to a corner when the pages leave room at
+    // the sides (whole, or as a small pill like the original's side controls); otherwise the pages
+    // sit above it, never under it
+    main.classList.remove('brochure-bar-aside', 'brochure-bar-compact');
+    const fullW = barEl.offsetWidth;
+    let l = layout(Math.max(200, window.innerHeight - nav));
+    const aside = l.side >= fullW + 32;
+    const compact = !aside && l.side >= 64;
+    const under = barEl.offsetHeight + 24;
+    if (!aside && !compact) l = layout(Math.max(200, window.innerHeight - nav - under));
+    main.classList.toggle('brochure-bar-aside', aside || compact);
+    main.classList.toggle('brochure-bar-compact', compact);
+    const { spread, scale, availH } = l;
+    main.style.setProperty('--brochure-scale', scale);
     main.style.setProperty('--brochure-view-h', `${availH}px`);
     if (spread !== viewer.spread) {
       viewer.spread = spread;
