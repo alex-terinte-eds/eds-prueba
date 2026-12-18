@@ -203,6 +203,60 @@ a.brochure-layer:focus-visible {
   cursor: pointer;
 }
 
+/* room at the sides of the pages: the bar sits in a corner and the pages use the full height */
+main.brochure-viewer.brochure-bar-aside {
+  padding-bottom: 0;
+}
+
+main.brochure-viewer.brochure-bar-aside .brochure-bar {
+  right: 16px;
+  bottom: 16px;
+  left: auto;
+  transform: none;
+}
+
+/* only a little room: a small pill, like the original viewer's side controls */
+main.brochure-viewer.brochure-bar-compact .brochure-bar {
+  right: 8px;
+  bottom: 12px;
+  flex-direction: column;
+  gap: 6px;
+  width: 52px;
+  padding: 6px 4px;
+  border-radius: 12px;
+}
+
+main.brochure-viewer.brochure-bar-compact .brochure-all {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 0;
+}
+
+main.brochure-viewer.brochure-bar-compact .brochure-all::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  background:
+    linear-gradient(#fff 0 0) 0 0 / 7px 7px no-repeat,
+    linear-gradient(#fff 0 0) 100% 0 / 7px 7px no-repeat,
+    linear-gradient(#fff 0 0) 0 100% / 7px 7px no-repeat,
+    linear-gradient(#fff 0 0) 100% 100% / 7px 7px no-repeat;
+}
+
+main.brochure-viewer.brochure-bar-compact .brochure-count {
+  font-size: 0;
+}
+
+main.brochure-viewer.brochure-bar-compact .brochure-count::after {
+  content: attr(data-short);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .brochure-pages {
   width: min(1100px, 94vw);
   max-height: 88vh;
