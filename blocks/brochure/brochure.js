@@ -250,7 +250,8 @@ function setupViewer(main, size) {
     last: -1,
     spread: false,
     pages: [],
-    total: main.querySelectorAll('div.brochure').length,
+    // a long brochure can be split in several documents (AEM: at most 200 images per document)
+    total: Number(getMetadata('brochure-pages')) || main.querySelectorAll('div.brochure').length,
     pairing: (getMetadata('brochure-spreads') || 'pairs').toLowerCase(),
   };
   main.classList.add('brochure-viewer');
@@ -359,7 +360,11 @@ function setupViewer(main, size) {
   });
 
   controls.querySelector('.brochure-all').addEventListener('click', () => {
-    if (!dialog.childElementCount) {
+    // built again when more pages have arrived (brochures split in several documents)
+    const ready = viewer.pages.filter(Boolean).length;
+    if (Number(dialog.dataset.count) !== ready) {
+      dialog.replaceChildren();
+      dialog.dataset.count = ready;
       const list = document.createElement('ol');
       viewer.pages.forEach((p, i) => {
         if (!p) return;
@@ -390,6 +395,55 @@ function setupViewer(main, size) {
   return viewer;
 }
 
+/**
+ * Pages kept in other documents next to this one ("brochure-parts": names relative to its folder),
+ * loaded after the first pages and shown as they arrive.
+ */
+async function loadParts(main) {
+  const names = (getMetadata('brochure-parts') || '').split(',').map((s) => s.trim()).filter((s) => /^[a-z0-9-]+$/.test(s));
+  // one after the other, in order: pages keep their numbers
+  await names.reduce(async (before, name) => {
+    await before;
+    const url = new URL(name, window.location.href);
+    try {
+      const resp = await fetch(`${url.pathname}.plain.html`);
+      if (!resp.ok) throw new Error(resp.status);
+      const holder = document.createElement('div');
+      holder.innerHTML = await resp.text();
+      // relative media (./media_…) belong to the part's own folder
+      holder.querySelectorAll('img[src]').forEach((img) => { img.src = new URL(img.getAttribute('src'), url).href; });
+      holder.querySelectorAll('source[srcset]').forEach((src) => {
+        src.srcset = src.getAttribute('srcset').split(',').map((c) => {
+          const [u, ...rest] = c.trim().split(/\s+/);
+          return [new URL(u, url).href, ...rest].join(' ');
+        }).join(', ');
+      });
+      [...holder.children].forEach((sec) => {
+        const block = sec.querySelector(':scope > .brochure');
+        if (!block) return;
+        const section = document.createElement('div');
+        section.className = 'section brochure-container';
+        sec.querySelectorAll(':scope > .section-metadata > div').forEach((row) => {
+          const key = row.children[0]?.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          if (key) section.dataset[key.replace(/-([a-z])/g, (m, c) => c.toUpperCase())] = row.children[1]?.textContent.trim() || '';
+        });
+        const wrapper = document.createElement('div');
+        wrapper.className = 'brochure-wrapper';
+        block.classList.add('block');
+        block.dataset.blockName = 'brochure';
+        wrapper.append(block);
+        section.append(wrapper);
+        const last = [...main.querySelectorAll(':scope > .section')].filter((s) => s.querySelector('div.brochure')).pop();
+        if (last) last.after(section); else main.prepend(section);
+        // eslint-disable-next-line no-use-before-define
+        decorate(block);
+      });
+    } catch { /* the pages of that part stay out; the rest of the brochure works */ }
+  }, Promise.resolve());
+  const viewer = main.brochureViewer;
+  if (viewer) viewer.total = main.querySelectorAll('div.brochure').length;
+}
+
 export default function decorate(block) {
   const main = block.closest('main') || document.querySelector('main');
   const section = block.closest('.section');
@@ -414,7 +468,10 @@ export default function decorate(block) {
 
   if (!section || !main) return;
   if (section.dataset.background) section.style.setProperty('--brochure-bg', section.dataset.background);
-  main.brochureViewer ??= setupViewer(main, size);
+  if (!main.brochureViewer) {
+    main.brochureViewer = setupViewer(main, size);
+    if (getMetadata('brochure-parts')) setTimeout(() => loadParts(main), 0);
+  }
   const viewer = main.brochureViewer;
   const index = [...main.querySelectorAll('div.brochure')].indexOf(block);
   section.setAttribute('role', 'group');
